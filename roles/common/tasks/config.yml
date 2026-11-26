@@ -62,6 +62,45 @@
     - { src: "xfce4/terminal/accels.scm", dest: "xfce4/terminal/accels.scm" }
     - { src: "xfce4/xfconf/xfce-perchannel-xml/xfce4-terminal.xml", dest: "xfce4/xfconf/xfce-perchannel-xml/xfce4-terminal.xml" }
 
+# kitty is shared by bcpc and BCLT; kitty/<hostname>.conf, if present, becomes host.conf.
+- name: "Arch: Create kitty config directory"
+  when: ansible_facts['os_family'] == 'Archlinux'
+  become: no
+  file:
+    path: "{{ ansible_env.HOME }}/.config/kitty"
+    state: directory
+    mode: '0755'
+
+- name: "Arch: Look for this host's kitty overrides"
+  when: ansible_facts['os_family'] == 'Archlinux'
+  stat:
+    path: "{{ dotfiles_dir }}/kitty/{{ ansible_hostname | lower }}.conf"
+  register: kitty_host_conf
+
+- name: "Arch: Symlink kitty config"
+  when: ansible_facts['os_family'] == 'Archlinux'
+  become: no
+  file:
+    src: "{{ dotfiles_dir }}/kitty/{{ item }}"
+    dest: "{{ ansible_env.HOME }}/.config/kitty/{{ item }}"
+    state: link
+    force: yes
+  with_items:
+    - kitty.conf
+    - colors.conf
+    - shaders
+
+- name: "Arch: Symlink this host's kitty overrides as host.conf"
+  when:
+    - ansible_facts['os_family'] == 'Archlinux'
+    - kitty_host_conf.stat.exists | default(false)
+  become: no
+  file:
+    src: "{{ kitty_host_conf.stat.path }}"
+    dest: "{{ ansible_env.HOME }}/.config/kitty/host.conf"
+    state: link
+    force: yes
+
 - name: "Check for a gamemode.ini link left by older runs"
   become: no
   stat:

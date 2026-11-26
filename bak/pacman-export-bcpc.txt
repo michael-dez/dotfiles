@@ -74,6 +74,7 @@ qt6-wayland
 ripgrep
 rsync
 sddm
+shader-slang
 shellcheck
 slurp
 smartmontools

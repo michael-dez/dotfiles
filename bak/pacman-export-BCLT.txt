@@ -92,6 +92,7 @@ firewalld
 flatpak
 flex
 fluxcd
+freerdp
 fsarchiver
 galculator
 gawk
@@ -99,6 +100,8 @@ gcc
 gettext
 gimp
 git
+git-filter-repo
+github-cli
 gitlab-runner
 glances
 go
@@ -139,6 +142,7 @@ iwd
 jfsutils
 jq
 jupyter-notebook
+just
 k9s
 keepassxc
 kind
@@ -198,6 +202,7 @@ ntp
 numlockx
 obs-studio
 openconnect
+opensc
 openvpn
 os-prober
 pacman
