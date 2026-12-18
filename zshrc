@@ -91,19 +91,6 @@ else
   export DISTRO="unknown"
 fi
 
-# Export package lists on Arch-family distros (ID/ID_LIKE, not NAME).
-if [[ "${ID:-}" == "arch" || "${ID_LIKE:-}" == *arch* ]]; then
-  pkgs="${DOTFILES:-$HOME/repos/dotfiles}/bak"
-  host="$(uname -n)"
-  # at most once a day
-  if [ ! -f "${pkgs}/pacman-export-${host}.txt" ] || \
-     [ -n "$(find "${pkgs}/pacman-export-${host}.txt" -mtime +1 2>/dev/null)" ]; then
-    pacman -Qqe | grep -Fvx "$(pacman -Qqm)" > "${pkgs}/pacman-export-${host}.txt"
-    pacman -Qqm > "${pkgs}/aur-export-${host}.txt"
-    command -v pip3 >/dev/null 2>&1 && pip3 freeze > "${pkgs}/pip3-export-${host}.txt"
-  fi
-fi
-
 # if distribution is Ubuntu, set FZF_BASE
 if [[ "$NAME" == "Ubuntu" ]]; then
   brew_bin="/home/linuxbrew/.linuxbrew/bin/"
@@ -151,7 +138,7 @@ alias arec="asciinema rec"
 alias a2gif='sudo docker run --rm -v "${PWD}":/data asciinema/asciicast2gif'
 ## run Microsoft Teams flatpak
 alias teams='flatpak run com.microsoft.Teams'
-## screen brightness, arg=0-1.0 (bcpc overrides with DDC/CI in zshrc.bcpc)
+## screen brightness, arg=0-1.0 (a host's ~/.zshrc.local may override it)
 ## ThinkPad T14 gen1 internal panel via xrandr (X11 only)
 [ -z "$WAYLAND_DISPLAY" ] && alias light='xrandr --output eDP --brightness'
 ## search notes to edit
@@ -182,3 +169,17 @@ autoload -Uz bashcompinit && bashcompinit
 
 # Per-host overrides, linked by the installer under a fixed name.
 [[ ! -f ~/.zshrc.local ]] || source ~/.zshrc.local
+
+# Export package lists on Arch-family distros (ID/ID_LIKE, not NAME).
+# After ~/.zshrc.local so a host can move them with PKG_EXPORT_DIR.
+if [[ "${ID:-}" == "arch" || "${ID_LIKE:-}" == *arch* ]]; then
+  pkgs="${PKG_EXPORT_DIR:-${DOTFILES:-$HOME/repos/dotfiles}/bak}"
+  host="$(uname -n)"
+  # at most once a day
+  if [ ! -f "${pkgs}/pacman-export-${host}.txt" ] || \
+     [ -n "$(find "${pkgs}/pacman-export-${host}.txt" -mtime +1 2>/dev/null)" ]; then
+    pacman -Qqe | grep -Fvx "$(pacman -Qqm)" > "${pkgs}/pacman-export-${host}.txt"
+    pacman -Qqm > "${pkgs}/aur-export-${host}.txt"
+    command -v pip3 >/dev/null 2>&1 && pip3 freeze > "${pkgs}/pip3-export-${host}.txt"
+  fi
+fi

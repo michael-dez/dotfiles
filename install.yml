@@ -1,4 +1,4 @@
-# WSL Ubuntu, EndeavourOS (BCLT), CachyOS (bcpc; its host role is in the iac repo). Needs: ansible-galaxy collection install community.general
+# WSL Ubuntu. The Arch hosts run common from their own iac playbooks instead. Needs: ansible-galaxy collection install community.general
 # Run: ansible-playbook -K install.yml [-e config_only=true]
 - hosts: localhost
   connection: local
@@ -6,13 +6,8 @@
   gather_facts: yes
   vars:
     username: "{{ ansible_user_id }}"
-    is_eos: "{{ '/etc/pacman.d/endeavouros-mirrorlist' is exists }}"
     config_only: false
   roles:
     - role: ubuntu
       when: ansible_facts['distribution'] == 'Ubuntu'
-    - role: bclt
-      when: is_eos | bool
     - role: common
-    - role: llm
-      when: ansible_facts['os_family'] == 'Archlinux'

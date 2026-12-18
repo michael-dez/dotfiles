@@ -1,8 +1,0 @@
-# BCLT (EndeavourOS): host-only things.
-- name: "BCLT: Symlink per-host shell config"
-  become: no
-  file:
-    src: "{{ playbook_dir }}/zshrc.bclt"
-    dest: "{{ ansible_env.HOME }}/.zshrc.local"
-    state: link
-    force: yes

@@ -1,13 +1,16 @@
 # dotfiles
 
-Dotfiles and system configs for three hosts, applied by `ansible-playbook -K install.yml`
-(`-e config_only=true` to skip package installs). Hosts: **bcpc** (CachyOS desktop), **BCLT**
-(EndeavourOS laptop, i3), WSL Ubuntu (work). Most files are symlinked live into `~`, so a parse
-error is a broken system.
+Dotfiles shared by three hosts: a CachyOS desktop, an EndeavourOS laptop (i3) and WSL Ubuntu
+(work). Most files are symlinked live into `~`, so a parse error is a broken system.
 
-bcpc-only config (its role, Hyprland, kitty, Sunshine, ollama units, OpenRGB, `/etc` files,
-`zshrc.bcpc`) lives in `~/repos/iac` (`roles/bcpc`, `playbooks/bcpc.yml`,
-`docs/bcpc/`). This repo keeps what bcpc shares with the other hosts.
+On WSL they are applied by `ansible-playbook -K install.yml` (`-e config_only=true` to skip
+package installs). The two Arch machines run only their playbook in the private `~/repos/iac`,
+which includes the `common` role from here; iac's `docs/workstations.md` says what to run and
+when. Host-only config (each one's `~/.zshrc.local`, kitty `host.conf` and package manifests)
+lives in iac.
+
+Refer to hosts as "the desktop" and "the laptop", never by hostname, and add no file named after
+one: per-host files go in iac.
 
 ## Comments and docs
 

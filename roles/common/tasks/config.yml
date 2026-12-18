@@ -28,7 +28,7 @@
 
 # The when: skips any item whose destination directory already resolves to
 # the source's directory -- which happens when an ancestor of dest is itself a
-# symlink into this repo. BCLT has exactly that: ~/.config/xfce4 is a directory
+# symlink into this repo. The laptop has exactly that: ~/.config/xfce4 is a directory
 # link to the repo's xfce4/, left by the retired install.sh. Through it, dest
 # and src are the same path, and force: yes replaced each repo file with a
 # symlink to itself, destroying the working-tree copy. Skipping is the correct
@@ -62,7 +62,7 @@
     - { src: "xfce4/terminal/accels.scm", dest: "xfce4/terminal/accels.scm" }
     - { src: "xfce4/xfconf/xfce-perchannel-xml/xfce4-terminal.xml", dest: "xfce4/xfconf/xfce-perchannel-xml/xfce4-terminal.xml" }
 
-# kitty is shared by bcpc and BCLT; kitty/<hostname>.conf, if present, becomes host.conf.
+# kitty is shared by the Arch hosts; a host's own repo may link host.conf beside it.
 - name: "Arch: Create kitty config directory"
   when: ansible_facts['os_family'] == 'Archlinux'
   become: no
@@ -70,12 +70,6 @@
     path: "{{ ansible_env.HOME }}/.config/kitty"
     state: directory
     mode: '0755'
-
-- name: "Arch: Look for this host's kitty overrides"
-  when: ansible_facts['os_family'] == 'Archlinux'
-  stat:
-    path: "{{ dotfiles_dir }}/kitty/{{ ansible_hostname | lower }}.conf"
-  register: kitty_host_conf
 
 - name: "Arch: Symlink kitty config"
   when: ansible_facts['os_family'] == 'Archlinux'
@@ -90,24 +84,13 @@
     - colors.conf
     - shaders
 
-- name: "Arch: Symlink this host's kitty overrides as host.conf"
-  when:
-    - ansible_facts['os_family'] == 'Archlinux'
-    - kitty_host_conf.stat.exists | default(false)
-  become: no
-  file:
-    src: "{{ kitty_host_conf.stat.path }}"
-    dest: "{{ ansible_env.HOME }}/.config/kitty/host.conf"
-    state: link
-    force: yes
-
 - name: "Check for a gamemode.ini link left by older runs"
   become: no
   stat:
     path: "{{ ansible_env.HOME }}/.config/gamemode.ini"
   register: stale_gamemode
 
-- name: "Remove it if it points into this repo (bcpc's link points into iac)"
+- name: "Remove it if it points into this repo (links elsewhere are left alone)"
   become: no
   when: (stale_gamemode.stat.lnk_target | default('')).startswith(dotfiles_dir ~ '/')
   file:
