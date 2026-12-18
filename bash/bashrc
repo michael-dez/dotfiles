@@ -1,7 +1,7 @@
 # Portable bash config; source from ~/.bashrc.
 [[ $- == *i* ]] || return 0
 
-_rc_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+_rc_dir=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
 for _rc_f in "$_rc_dir"/bashrc.d/*.sh; do
   [[ -r $_rc_f ]] && . "$_rc_f"
 done
