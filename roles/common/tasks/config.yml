@@ -51,7 +51,7 @@
     force: yes
   when: >-
     (ansible_facts['env']['HOME'] ~ '/.config/' ~ item.dest) | dirname | realpath
-    != (playbook_dir ~ '/' ~ item.src) | dirname | realpath
+    != (dotfiles_dir ~ '/' ~ item.src) | dirname | realpath
   with_items:
     - { src: "nvim/init.lua", dest: "nvim/init.lua" }
     - { src: "nvim/lua", dest: "nvim/lua" }
